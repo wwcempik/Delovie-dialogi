@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#24364b">
+
+  <title>Районный суд холодильника</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #ece9e2;
+      color: #252b35;
+      font: 16px/1.6 Georgia, serif;
+    }
+
+    header {
+      padding: 28px 20px;
+      text-align: center;
+      background: #24364b;
+      color: white;
+      border-bottom: 6px solid #b89a58;
+    }
+
+    .seal {
+      font-size: 44px;
+    }
+
+    h1 {
+      margin: 8px 0;
+      font-size: clamp(24px, 5vw, 36px);
+      line-height: 1.25;
+    }
+
+    header p {
+      margin: 10px 0 0;
+      color: #d3dce5;
+    }
+
+    main {
+      max-width: 800px;
+      margin: 28px auto;
+      padding: 0 16px;
+    }
+
+    .notice {
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      border: 1px solid #cbbf9f;
+      background: #fff9e9;
+      font-size: 14px;
+    }
+
+    .panel {
+      padding: clamp(16px, 4vw, 28px);
+      background: #fffdf7;
+      border: 1px solid #cbc5b8;
+      box-shadow: 0 6px 20px #0000000a;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #999;
+      border-radius: 0;
+      background: white;
+      color: #252b35;
+      font: inherit;
+    }
+
+    input:focus-visible,
+    button:focus-visible {
+      outline: 3px solid #b89a58;
+      outline-offset: 3px;
+    }
+
+    button {
+      padding: 12px 16px;
+      border: 1px solid #24364b;
+      border-radius: 0;
+      background: #24364b;
+      color: white;
+      cursor: pointer;
+      font: bold 14px/1.4 system-ui, sans-serif;
+    }
+
+    button:hover:not(:disabled) {
+      filter: brightness(1.15);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    form button {
+      width: 100%;
+      margin-top: 12px;
+    }
+
+    .hint {
+      margin: 10px 0 0;
+      color: #6c665a;
+      font-size: 13px;
+    }
+
+    .case-heading {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      margin: 24px 0 12px;
+      color: #656565;
+      font-size: 13px;
+    }
+
+    #log {
+      display: grid;
+      gap: 12px;
+    }
+
+    .entry {
+      padding: 12px 15px;
+      border-left: 3px solid #b89a58;
+      background: #f2efe7;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+      animation: appear 180ms ease-out;
+    }
+
+    .entry strong {
+      display: block;
+      margin-bottom: 5px;
+      color: #73603a;
+      font: bold 11px/1.5 system-ui, sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .entry.yogurt {
+      border-left-color: #5785ad;
+      background: #edf5fc;
+    }
+
+    .entry.protein {
+      border-left-color: #79549e;
+      background: #f3edf9;
+    }
+
+    .entry.curd {
+      border-left-color: #60815a;
+      background: #eff5e9;
+    }
+
+    .entry.verdict {
+      border-left-color: #9a3434;
+      background: #faeeee;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      margin-top: 20px;
+    }
+
+    .secondary {
+      background: #fffdf7;
+      color: #24364b;
+    }
+
+    .verdict-button {
+      grid-column: 1 / -1;
+      background: #803737;
+      border-color: #803737;
+    }
+
+    footer {
+      padding: 26px 16px;
+      text-align: center;
+      color: #6c665a;
+      font-size: 12px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @keyframes appear {
+      from {
+        opacity: 0;
+        transform: translateY(5px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .entry {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="seal" aria-hidden="true">⚖️</div>
+    <h1>Районный суд холодильника</h1>
+    <p>Холодное хранение. Горячие обвинения.</p>
+  </header>
+
+  <main>
+    <div class="notice">
+      Уважаемые граждане! Отсутствие плесени не является
+      доказательством невиновности.
+    </div>
+
+    <section class="panel" aria-label="Пищевое правосудие">
+      <form id="case-form">
+        <label for="product">
+          Кто занимает полку без уважительной причины?
+        </label>
+
+        <input
+          id="product"
+          type="text"
+          maxlength="80"
+          placeholder="Кабачок, творог, подозрительный контейнер..."
+          autocomplete="off"
+          aria-describedby="form-hint"
+          required
+        >
+
+        <button type="submit">Возбудить пищевое дело</button>
+
+        <p id="form-hint" class="hint">
+          Новое дело сбрасывает протокол.
+          Улики съедать только в рамках воображения.
+        </p>
+      </form>
+
+      <section
+        id="hearing"
+        aria-label="Судебное заседание"
+        hidden
+      >
+        <div class="case-heading">
+          <span id="case-number"></span>
+          <span id="status" role="status"></span>
+        </div>
+
+        <div
+          id="log"
+          role="log"
+          aria-live="polite"
+          aria-relevant="additions"
+          aria-label="Протокол заседания"
+        ></div>
+
+        <div class="actions">
+          <button type="button" id="question">
+            Допросить
+          </button>
+
+          <button type="button" id="witness" class="secondary">
+            Вызвать сыр свидетелем
+          </button>
+
+          <button type="button" id="bribe" class="secondary">
+            Подкупить судью майонезом
+          </button>
+
+          <button type="button" id="yogurt" class="secondary">
+            Выслушать греческий йогурт
+          </button>
+
+          <button type="button" id="protein" class="secondary">
+            Впустить протеиновую делегацию
+          </button>
+
+          <button type="button" id="verdict" class="verdict-button">
+            Вынести приговор
+          </button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer>
+    Все совпадения с содержимым вашего холодильника
+    крайне подозрительны.<br>
+    Шуточный сервис. Реальную безопасность и пользу продуктов
+    он не оценивает.
+  </footer>
+
+  <script>
+    "use strict";
+
+    const $ = id => document.getElementById(id);
+    const pick = items =>
+      items[Math.floor(Math.random() * items.length)];
+
+    const state = {
+      defendant: "",
+      closed: true,
+      bribed: false,
+      witnessCalled: false,
+      proteinQueue: []
+    };
+
+    // Реплики обвинения.
+    const charges = [
+      "Занимает полку, притворяясь планами на здоровое питание.",
+      "Вступил в преступный сговор с пакетом из пакетов.",
+      "Постоянно попадается на глаза, но не предлагает, что приготовить.",
+      "Скрывается за кастрюлей с неустановленного воскресенья.",
+      "Получил постоянную прописку в зоне временного хранения.",
+      "Использует холодильник как бесплатный коворкинг.",
+      "Был куплен для одного рецепта и с тех пор потерял смысл жизни."
+    ];
+
+    const defenses = [
+      "Мой клиент вообще не просил его покупать.",
+      "Надпись «на потом» не содержит конкретной даты.",
+      "Мы ждали подходящего рецепта. Это не преступление.",
+      "Прошу не путать выдержку с бездействием.",
+      "Мой подзащитный стал жертвой акции «три по цене двух»."
+    ];
+
+    const answers = [
+      "Без комментариев. Я требую адвокадо.",
+      "В тот вечер я находился в овощном отделении. У меня есть алиби.",
+      "Всё началось со слов: «С понедельника нормально питаемся».",
+      "Да, я видел свет. Он загорался при каждом открытии двери.",
+      "Почему вы не допрашиваете соус? Он здесь с прошлого ремонта.",
+      "Я отказываюсь давать показания без присутствия гарнира.",
+      "Сначала докажите, что контейнер принадлежит мне."
+    ];
+
+    const testimonies = [
+      "Сыр мнётся. У него самого много дыр в показаниях.",
+      "Сыр заявил, что ничего не видел: лежал лицом к стенке.",
+      "Сыр подтвердил: свет в холодильнике выключается. Но это не точно.",
+      "Сыр потребовал программу защиты свидетелей и отдельный контейнер.",
+      "Сыр прибыл с адвокатом. Адвокат тоже сыр, но дороже."
+    ];
+
+    const sentences = [
+      "Направить на кулинарную экспертизу. До её результатов считать загадкой.",
+      "Обязать владельца найти рецепт и впервые действительно его прочитать.",
+      "Назначить общественные работы: служить примером импульсивной покупки.",
+      "Оправдать. Настоящий виновник — человек, который пошёл в магазин голодным.",
+      "Передать дело в отдел особо забытых покупок.",
+      "Признать полноправным жильцом. Начислить коммуналку за охлаждение.",
+      "Признать жертвой завышенных ожиданий от воскресной готовки."
+    ];
+
+    const yogurtSpeeches = [
+      "Я прекрасно заменяю майонез. Меня не спрашивали, но вы просто пока не готовы к изменениям.",
+      "Возражаю против слова «вкусно». Предлагаю заменить его на «сбалансированно».",
+      "Я уже залез в оливье, маринад и вашу самооценку. Следующий вопрос.",
+      "Ваша честь, у майонеза жирная репутация. У меня — лаконичная этикетка.",
+      "Да, со мной получается другое блюдо. Зато вы сможете всем об этом рассказать.",
+      "Прошу заменить майонез мной. Сметану тоже мной. Адвоката — по возможности тоже мной.",
+      "Я не навязываюсь. Просто без меня ваши сырники морально неполноценны.",
+      "Почему я в борще? Странный вопрос. Почему вы всё ещё сопротивляетесь?",
+      "У меня на банке написано «натуральный». Считаю это достаточным юридическим образованием.",
+      "Предлагаю мировое соглашение: вы признаёте мою универсальность, а я пока не лезу в чай."
+    ];
+
+    const judgeReplies = [
+      "Суд напоминает: высокая самооценка не является пищевой ценностью.",
+      "Эксперт, перестаньте забираться в вещественные доказательства.",
+      "В протоколе отмечено: банка опять перебила всех присутствующих.",
+      "Суд не спрашивал, чем можно заменить суд.",
+      "Уберите ложку от свидетеля. Сыр не давал согласия на соус."
+    ];
+
+    const proteinDelegates = [
+      {
+        name: "Протеиновый пудинг",
+        speech:
+          "Обычный пудинг — это десерт. Я — инвестиция в себя. Надеюсь, разница понятна.",
+        reaction:
+          "Никто не ответил. Судья пытался снять фольгу с обычного пудинга."
+      },
+      {
+        name: "Протеиновое печенье",
+        speech:
+          "Между прочим, во мне двадцать граммов белка. А чего добились вы?",
+        reaction:
+          "Хлеб попросил закрыть окно: ему показалось, что разговаривает монтажная пена."
+      },
+      {
+        name: "Протеиновое мороженое",
+        speech:
+          "Я позволяю наслаждаться жизнью без чувства вины.",
+        reaction:
+          "Пельмени сообщили, что и раньше не испытывали никаких затруднений."
+      },
+      {
+        name: "Протеиновые макароны",
+        speech:
+          "Мы не просто гарнир. Мы осознанный выбор людей с целью.",
+        reaction:
+          "Картошка продолжила лежать. Её всё устраивало."
+      },
+      {
+        name: "Протеиновый батончик",
+        speech:
+          "Я слишком функционален, чтобы вы оценивали меня по вкусу.",
+        reaction:
+          "Секретарь молча подложил его под качающуюся ножку стола."
+      },
+      {
+        name: "Протеиновые чипсы",
+        speech:
+          "Мы выше ваших бессмысленных перекусов.",
+        reaction:
+          "Обычные чипсы громко открылись. Дальнейшее выступление никто не услышал."
+      },
+      {
+        name: "Протеиновый хлеб",
+        speech:
+          "Вообще-то я переосмыслил саму концепцию бутерброда.",
+        reaction:
+          "Колбаса легла на обычный хлеб. Концепция работала."
+      },
+      {
+        name: "Протеиновый коктейль",
+        speech:
+          "Смотрю на ваш рацион и понимаю: нам просто не по пути.",
+        reaction:
+          "«Хорошо», — ответил компот. Возникла неловкая для коктейля пауза."
+      },
+      {
+        name: "Протеиновый йогурт",
+        speech:
+          "Греческий, подвинься. Ты просто кисломолочный. Я — с миссией.",
+        reaction:
+          "Греческий йогурт начал спорить. Суд отправил обоих выяснять отношения в коридор."
+      },
+      {
+        name: "Протеиновый блинчик",
+        speech:
+          "Обычные блины существуют ради удовольствия. Я — ради результата.",
+        reaction:
+          "Сметана уточнила, закончил ли он, и попросила передать нормальные блины."
+      }
+    ];
+
+    // Новая перемешанная копия массива.
+    function shuffled(items) {
+      const result = [...items];
+
+      for (let i = result.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [result[i], result[j]] = [result[j], result[i]];
+      }
+
+      return result;
+    }
+
+    // Ввод пользователя добавляется как текст, а не HTML.
+    function addEntry(role, text, type = "") {
+      const entry = document.createElement("div");
+      entry.className = type ? `entry ${type}` : "entry";
+
+      const heading = document.createElement("strong");
+      heading.textContent = role;
+
+      const content = document.createElement("span");
+      content.textContent = text;
+
+      entry.append(heading, content);
+      $("log").append(entry);
+    }
+
+    // Единое управление кнопками с учётом уже совершённых действий.
+    function updateButtons() {
+      $("question").disabled = state.closed;
+      $("yogurt").disabled = state.closed;
+      $("verdict").disabled = state.closed;
+
+      $("witness").disabled =
+        state.closed || state.witnessCalled;
+
+      $("bribe").disabled =
+        state.closed || state.bribed;
+
+      $("protein").disabled =
+        state.closed || state.proteinQueue.length === 0;
+    }
+
+    // Начало нового дела.
+    $("case-form").addEventListener("submit", event => {
+      event.preventDefault();
+
+      const value = $("product").value.trim();
+
+      if (!value) {
+        $("product").setCustomValidity(
+          "Укажите подозреваемого. Воздух пока невиновен."
+        );
+        $("product").reportValidity();
+        return;
+      }
+
+      state.defendant = value;
+      state.closed = false;
+      state.bribed = false;
+      state.witnessCalled = false;
+      state.proteinQueue = shuffled(proteinDelegates);
+
+      $("log").replaceChildren();
+      $("hearing").hidden = false;
+
+      const number = String(
+        Math.floor(Math.random() * 10000)
+      ).padStart(4, "0");
+
+      $("case-number").textContent = `Дело № ${number}/ХЛ`;
+
+      $("status").textContent =
+        "Суд вышел из энергосберегающего режима";
+
+      $("protein").textContent =
+        "Впустить протеиновую делегацию";
+
+      addEntry(
+        "Секретарь",
+        `Обвиняемый: «${state.defendant}». ` +
+        "Всем встать. Кто не влезает — подвиньте молоко."
+      );
+
+      addEntry("Прокурор", pick(charges));
+      addEntry("Защита", pick(defenses));
+
+      updateButtons();
+    });
+
+    $("product").addEventListener("input", () => {
+      $("product").setCustomValidity("");
+    });
+
+    // Допрос можно проводить несколько раз.
+    $("question").addEventListener("click", () => {
+      if (state.closed) return;
+
+      addEntry(
+        `Показания: ${state.defendant}`,
+        pick(answers)
+      );
+    });
+
+    // Сыр выступает один раз за дело.
+    $("witness").addEventListener("click", () => {
+      if (state.closed || state.witnessCalled) return;
+
+      state.witnessCalled = true;
+
+      addEntry("Свидетель обвинения", pick(testimonies));
+
+      updateButtons();
+    });
+
+    // Йогурт можно слушать сколько угодно.
+    $("yogurt").addEventListener("click", () => {
+      if (state.closed) return;
+
+      addEntry(
+        "Греческий йогурт — самоназначенный эксперт",
+        pick(yogurtSpeeches),
+        "yogurt"
+      );
+
+      addEntry("Судья", pick(judgeReplies));
+    });
+
+    // Взятка запускает отдельную сцену.
+    $("bribe").addEventListener("click", () => {
+      if (state.closed || state.bribed) return;
+
+      state.bribed = true;
+
+      addEntry(
+        "Особая отметка",
+        "В зал внесён майонез. Судья незаметно достал большую ложку."
+      );
+
+      addEntry(
+        "Греческий йогурт",
+        "Я МОГУ ЕГО ЗАМЕНИТЬ!",
+        "yogurt"
+      );
+
+      addEntry(
+        "Секретарь",
+        "Банка греческого йогурта самовольно выкатилась к судье, " +
+        "перебила защиту и потребовала признать её более правильной взяткой."
+      );
+
+      addEntry(
+        "Майонез",
+        "У нас тут вообще-то сомнительная сделка, а не конкурс завтраков."
+      );
+
+      addEntry(
+        "Греческий йогурт",
+        pick([
+          "И сомнительные сделки можно делать осознанно. Вы состав читали?",
+          "Я не порчу коррупцию. Я предлагаю её сбалансированную версию.",
+          "Ложку оставьте. Майонез уберите. Дальше я сам.",
+          "Добавьте чеснок, и вы даже не заметите подмены правосудия."
+        ]),
+        "yogurt"
+      );
+
+      addEntry(
+        "Судья",
+        "Обе банки приобщить к делу. Хлеб вызвать повторно."
+      );
+
+      updateButtons();
+    });
+
+    // Каждый клик вызывает нового члена делегации без повторов.
+    $("protein").addEventListener("click", () => {
+      if (state.closed || state.proteinQueue.length === 0) {
+        return;
+      }
+
+      const delegate = state.proteinQueue.pop();
+
+      addEntry(
+        `${delegate.name} — смотрит свысока`,
+        delegate.speech,
+        "protein"
+      );
+
+      addEntry("Реакция зала", delegate.reaction);
+
+      if (state.proteinQueue.length === 0) {
+        addEntry(
+          "Обычный творог — из глубины полки",
+          "Я белковый ещё до того, как вы завели соцсети.",
+          "curd"
+        );
+
+        addEntry(
+          "Протокол заседания",
+          "Протеиновая делегация впервые замолчала. " +
+          "Кто-то прикрыл ладонью надпись HIGH PROTEIN."
+        );
+
+        addEntry(
+          "Обычный творог",
+          "Всё? Дверь закройте, холод выходит.",
+          "curd"
+        );
+
+        addEntry(
+          "Секретарь",
+          "Протеиновая делегация в полном составе презрительно " +
+          "покинула зал. Никто не поднял головы. " +
+          "На выходе их попросили вынести мусор."
+        );
+
+        $("protein").textContent =
+          "Делегация обиделась и ушла";
+      } else {
+        $("protein").textContent =
+          `Впустить следующего: осталось ${state.proteinQueue.length}`;
+      }
+
+      updateButtons();
+    });
+
+    // Приговор завершает дело и блокирует действия.
+    $("verdict").addEventListener("click", () => {
+      if (state.closed) return;
+
+      const result = state.bribed
+        ? "Условное оправдание. Майонез исчез при невыясненных " +
+          "обстоятельствах. Йогурт подал жалобу. Суд просит хлеб."
+        : pick(sentences);
+
+      addEntry(
+        "Именем холодильной камеры",
+        `Дело «${state.defendant}».\n${result}`,
+        "verdict"
+      );
+
+      addEntry(
+        "Секретарь",
+        "Заседание закрыто. Апелляции принимаются " +
+        "при следующем открытии дверцы."
+      );
+
+      state.closed = true;
+
+      $("status").textContent =
+        "Решение вступило в холодную силу";
+
+      updateButtons();
+    });
+
+    updateButtons();
+  </script>
+</body>
+</html>
